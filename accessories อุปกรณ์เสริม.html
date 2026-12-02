@@ -830,7 +830,7 @@
         date: r.date || '', type: r.type || '', condition: r.condition || '', capacity: r.capacity || '',
         serial: r.serial || '', sentDate: r.sentDate || '', status: r.status || '', operator: r.operator || '',
         receiver: r.receiver || '', sender: r.sender || '',
-        deleted: r.deleted === true
+        doneDate: r.doneDate || '', deleted: r.deleted === true
       }));
       renderAll();
     } catch (err) { showMsg('⚠️', `โหลดข้อมูลไม่สำเร็จ: <small style="color:#e53935">${escHtml(err.message)}</small>`); }
@@ -1009,6 +1009,7 @@
     document.getElementById('dtStatus').innerHTML = statusCell(r);
     const val = v => (!v || String(v).trim() === '' || v === '—') ? '<span class="muted">—</span>' : escHtml(String(v).trim());
     const items = [
+      ...(r.doneDate ? [['✅ วันที่ดำเนินการเสร็จ', escHtml(formatDate(r.doneDate))]] : []),
       ['📥 วันที่รับ', escHtml(formatDate(r.date))],
       ['📤 วันที่ส่ง', r.sentDate ? escHtml(formatDate(r.sentDate)) : '<span class="muted">ยังไม่ได้ส่ง</span>'],
       ['🔖 S/N', val(r.serial), true],
