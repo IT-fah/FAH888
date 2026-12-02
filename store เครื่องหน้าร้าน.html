@@ -782,6 +782,10 @@
             <option>ส่งเครื่องแล้ว</option>
           </select>
         </div>
+        <div class="form-group full">
+          <label>วันที่ดำเนินการเสร็จ</label>
+          <input class="form-control" id="f-donedate" type="date"/>
+        </div>
       </div>
 
       <!-- 4) การส่งเครื่อง (แสดงเฉพาะตอนแก้ไข — ตอนเพิ่มใหม่ยังไม่ต้องกรอก) -->
@@ -1533,6 +1537,17 @@
   });
 
   // ══ EDIT FLOW ══
+  // วันที่ดำเนินการเสร็จ: กรอกได้เฉพาะสถานะที่เสร็จแล้ว
+  function syncDoneDate(changed) {
+    const status = document.getElementById('f-status').value;
+    const el = document.getElementById('f-donedate');
+    const done = ['ดำเนินการเสร็จแล้ว'].includes(status);
+    el.disabled = !done && !['ส่งเครื่องแล้ว'].includes(status);
+    if (el.disabled) el.value = '';
+    else if (changed && done && !el.value) el.value = todayStr();
+  }
+  document.getElementById('f-status').addEventListener('change', () => syncDoneDate(true));
+
   function openEdit(origIdx) {
     editingIdx = origIdx;
     const r = tableData[origIdx];
@@ -1540,6 +1555,8 @@
     const b = addShopBlock(r.shopId, r.withdrawType);
     addDevRow(b, r.type, r.model, false);
     setSelect('f-status', r.status);
+    document.getElementById('f-donedate').value = toInputDate(r.doneDate);
+    syncDoneDate();
     document.getElementById('f-operator').value  = hasOp(r) ? r.operator : '';
     document.getElementById('f-receiver').value  = r.receiver || '';
     document.getElementById('f-sentdate').value  = toInputDate(r.sentDate);
@@ -1557,6 +1574,8 @@
     document.getElementById('modalTitle').textContent = '➕ เพิ่มข้อมูลเครื่องหน้าร้าน';
     ['f-operator','f-receiver','f-sentdate','f-senderEdit','f-note'].forEach(id => document.getElementById(id).value='');
     setSelect('f-status', '');
+    document.getElementById('f-donedate').value = '';
+    syncDoneDate();
     shopList.innerHTML = '';
     const b = addShopBlock('', '');
     addDevRow(b, '', '', false);
@@ -1589,6 +1608,7 @@
     const sentDate = isEdit ? document.getElementById('f-sentdate').value : '';      // ตอนเพิ่มใหม่ไม่มีวันที่ส่ง
     const sender   = isEdit ? document.getElementById('f-senderEdit').value.trim() : '';
     const note     = document.getElementById('f-note').value.trim();
+    const doneDate = document.getElementById('f-donedate').value;
     const ERR_T = 'บันทึกไม่สำเร็จ';
 
     // รวมทุกร้าน/ทุกเครื่องเป็นรายการเดียว (1 เครื่อง = 1 แถวในชีท)
@@ -1636,7 +1656,7 @@
           shopId: x.shopId, withdrawType: x.withdrawType,
           type: x.type || '—', model: x.model || '',
           status: status || '—',
-          receiver, operator, sentDate, sender, note
+          receiver, operator, sentDate, sender, note, doneDate
         });
         closeAdd();
         await loadFromSheets();
@@ -1648,7 +1668,7 @@
             shopId: it.shopId, withdrawType: it.withdrawType,
             type: it.type, model: it.model || '',
             status: status || '—',
-            receiver, operator, sentDate: '', sender: '', note
+            receiver, operator, sentDate: '', sender: '', note, doneDate
           });
           done++;
         }
