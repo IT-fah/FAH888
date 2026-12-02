@@ -995,7 +995,7 @@
 </div>
 <script>
   // ── Config ────────────────────────────────────────────────────────────────
-  const API_URL         = 'https://script.google.com/macros/s/AKfycbwwQjOMhglAY5SAxmlTWxIh0f93Md_-EtA_TdK8OPjYoJHCLLxwtHHMxAsVtYv-sCNZMA/exec';
+  const API_URL         = 'https://script.google.com/macros/s/AKfycbzp5vqsa756YX9WcHk2KwdQEN-YocoCfWIkA9eDoaKNp0G-GgOw7KW-dRcGuG1jUKhC0A/exec';
   const DELETE_PASSWORD = 'admin123';
   const MAX_ATTEMPTS    = 5;
   const LOCKOUT_MS      = 5 * 60 * 1000;
@@ -1582,7 +1582,7 @@
         idName: row.idName || '', machine: row.machine || '', dept: row.dept || '',
         type: row.type || '', status: row.status || '', cabinet: row.cabinet || '',
         receiver: row.receiver || '', operator: row.operator || '', sender: row.sender || '', note: row.note || '',
-        deleted: row.deleted === true
+        doneDate: row.doneDate || '', deleted: row.deleted === true
       }));
       renderTable();
     } catch(err) {
@@ -1604,6 +1604,7 @@
     const val = v => isBlank(v) ? '<span class="muted">—</span>' : escHtml(String(v).trim());
     const rt = formatTime(r.date);
     const items = [
+      ...(r.doneDate ? [['✅ วันที่ดำเนินการเสร็จ', escHtml(formatDate(r.doneDate))]] : []),
       ['🕐 วันที่/เวลารับเครื่อง', escHtml(formatDate(r.date)) + (rt ? ' ' + rt + ' น.' : '')],
       ['📤 วันที่ส่งเครื่อง',      r.sentDate ? escHtml(formatDate(r.sentDate)) : '<span class="muted">ยังไม่ได้ส่ง</span>'],
       ['🖥️ เบอร์เครื่อง',          val(r.machine)],
@@ -1817,11 +1818,19 @@
         `</div>` +
         `<div class="form-group"><label>ประเภทเครื่อง</label><select class="form-control emp-type">${optHtml(TYPE_LIST, d.type, '-- เลือกประเภทเครื่อง --')}</select></div>` +
         `<div class="form-group"><label>สถานะ</label><select class="form-control emp-status">${optHtml(STATUS_LIST, d.status, '-- เลือกสถานะ --')}</select></div>` +
+        `<div class="form-group"><label>วันที่ดำเนินการเสร็จ</label><input class="form-control emp-done" type="date"/></div>` +
         `<div class="form-group"><label>ตู้ที่</label><select class="form-control emp-cabinet">${optHtml(CABINET_LIST, d.cabinet, '-- เลือกตู้ --')}</select></div>` +
       `</div>`;
     block.querySelector('.emp-id').value      = d.id || '';
     block.querySelector('.emp-name').value    = d.name || '';
     block.querySelector('.emp-machine').value = d.machine || '';
+    const DONE_LIST = ['พร้อมใช้งาน', 'ขาดเมล์+WiFi', 'ส่งเครื่องแล้ว'];
+    const doneEl = block.querySelector('.emp-done');
+    doneEl.value = toInputDate(d.doneDate) || (editingIdx === null && DONE_LIST.includes(d.status) ? todayStr() : '');
+    block.querySelector('.emp-status').addEventListener('change', e => {
+      if (!DONE_LIST.includes(e.target.value)) doneEl.value = '';
+      else if (!doneEl.value) doneEl.value = todayStr();
+    });
     empList.appendChild(block);
     initDeptCombo(block.querySelector('.dept-combo'), d.dept || '');
     return block;
@@ -1835,7 +1844,8 @@
       dept:    block.querySelector('.dept-combo')._dept.get().trim(),
       type:    block.querySelector('.emp-type').value,
       status:  block.querySelector('.emp-status').value,
-      cabinet: block.querySelector('.emp-cabinet').value
+      cabinet: block.querySelector('.emp-cabinet').value,
+      doneDate: block.querySelector('.emp-done').value
     };
   }
 
@@ -1883,7 +1893,7 @@
     addEmpBlock({
       id: parts[0] || '', name: parts.slice(1).join(' / ') || '',
       machine: r.machine || '', dept: r.dept || '',
-      type: r.type, status: r.status, cabinet: r.cabinet
+      type: r.type, status: r.status, cabinet: r.cabinet, doneDate: r.doneDate
     });
     document.getElementById('f-operator').value   = hasOp(r) ? r.operator : '';
     document.getElementById('f-receiver').value   = r.receiver || '';
@@ -1974,7 +1984,7 @@
           type:     it.type    || '—',
           status:   it.status  || '—',
           cabinet:  it.cabinet || '—',
-          receiver, operator, sentDate, sender, note
+          receiver, operator, sentDate, sender, note, doneDate: it.doneDate
         };
         if (isEdit) body.rowIndex = editingIdx;
         await apiPost(body);
