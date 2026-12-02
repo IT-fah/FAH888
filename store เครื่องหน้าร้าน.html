@@ -918,7 +918,7 @@
 
 <script>
   // ── Config ────────────────────────────────────────────────────────────────
-  const API_URL         = 'https://script.google.com/macros/s/AKfycbwwQjOMhglAY5SAxmlTWxIh0f93Md_-EtA_TdK8OPjYoJHCLLxwtHHMxAsVtYv-sCNZMA/exec';
+  const API_URL         = 'https://script.google.com/macros/s/AKfycbzp5vqsa756YX9WcHk2KwdQEN-YocoCfWIkA9eDoaKNp0G-GgOw7KW-dRcGuG1jUKhC0A/exec';
   const SHEET_NAME      = 'store';                 // ตรงกับ SHEET_ALIAS ใน Apps Script -> แท็บ "เครื่องหน้าร้าน"
   const DELETE_PASSWORD = 'admin123';
   const MAX_ATTEMPTS    = 5;
@@ -1194,6 +1194,7 @@
     document.getElementById('dtStatus').innerHTML = statusChip(r.status);
     const val = v => bl(v) ? '<span class="muted">—</span>' : escHtml(String(v).trim());
     const items = [
+      ...(r.doneDate ? [['✅ วันที่ดำเนินการเสร็จ', escHtml(formatDate(r.doneDate))]] : []),
       ['📥 วันที่รับเครื่อง', escHtml(formatDate(r.date))],
       ['📤 วันที่ส่งเครื่อง', r.sentDate ? escHtml(formatDate(r.sentDate)) : '<span class="muted">ยังไม่ได้ส่ง</span>'],
       ['🏬 ID ร้าน', val(r.shopId)],
@@ -1263,7 +1264,7 @@
         shopId: row.shopId || '', withdrawType: row.withdrawType || '',
         type: row.type || '', model: row.model || '', status: row.status || '',
         receiver: row.receiver || '', operator: row.operator || '', sender: row.sender || '', note: row.note || '',
-        deleted: row.deleted === true
+        doneDate: row.doneDate || '', deleted: row.deleted === true
       }));
       renderTable();
     } catch(err) {
