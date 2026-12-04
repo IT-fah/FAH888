@@ -624,6 +624,7 @@
     .dept-gh.near { color: var(--orange); background: #fff8f0; }
     .dept-empty { padding: 14px; text-align: center; font-size: .85rem; color: var(--gray-text); }
   </style>
+<style>#listOverlay .modal{max-width:1150px;width:96%}#listOverlay .list-scroll{overflow:auto}</style>
 </head>
 <body>
 
@@ -1068,6 +1069,12 @@
     return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   }
 
+  // วันที่ + เวลา (ถ้าข้อมูลมีแต่วันที่ จะแสดงเฉพาะวันที่)
+  function formatDateTime(v) {
+    const d = new Date(v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) || isNaN(d.getTime())) return formatDate(v);
+    return `${formatDate(v)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} น.`;
+  }
   function todayStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -2037,24 +2044,27 @@
 
     // หัวตาราง: หมวด "ส่งเครื่องแล้ว" ไม่แสดงเบอร์เครื่อง/ตู้ แต่แสดงวันที่ส่ง + ผู้ส่ง + ผู้ดำเนินการ
     const heads = g.sent
-      ? ['#', 'ID / ชื่อ-สกุล', 'แผนก', 'ประเภท', 'วันที่ส่ง', 'ผู้ส่ง', 'ผู้ดำเนินการ']
-      : ['#', 'ID / ชื่อ-สกุล', 'เบอร์เครื่อง', 'แผนก', 'ประเภท', 'สถานะ', 'ตู้ที่'];
+      ? ['#', 'วันเวลารับเครื่อง', 'วันที่ส่งเครื่อง', 'ID / ชื่อ-สกุล', 'แผนก', 'ประเภท', 'ผู้ส่ง', 'ผู้ดำเนินการ']
+      : ['#', 'วันเวลารับเครื่อง', 'วันที่ส่งเครื่อง', 'ID / ชื่อ-สกุล', 'เบอร์เครื่อง', 'แผนก', 'ประเภท', 'สถานะ', 'ตู้ที่'];
     document.getElementById('listHead').innerHTML = heads.map(h => `<th>${h}</th>`).join('');
 
     document.getElementById('listBody').innerHTML = rows.length === 0
-      ? `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div><p>ไม่มีเครื่องในหมวดนี้</p></div></td></tr>`
+      ? `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📭</div><p>ไม่มีเครื่องในหมวดนี้</p></div></td></tr>`
       : rows.map((r, i) => g.sent
         ? `<tr>
           <td>${i + 1}</td>
+          <td style="white-space:nowrap">${r.date ? escHtml(formatDateTime(r.date)) : '—'}</td>
+          <td style="white-space:nowrap">${r.sentDate ? escHtml(formatDate(r.sentDate)) : '—'}</td>
           <td>${escHtml(r.idName) || '—'}</td>
           <td>${escHtml(r.dept) || '—'}</td>
           <td>${escHtml(r.type) || '—'}</td>
-          <td>${r.sentDate ? formatDate(r.sentDate) : '—'}</td>
           <td>${isBlank(r.sender) ? '—' : escHtml(r.sender)}</td>
           <td>${hasOp(r) ? escHtml(r.operator) : '—'}</td>
         </tr>`
         : `<tr>
           <td>${i + 1}</td>
+          <td style="white-space:nowrap">${r.date ? escHtml(formatDateTime(r.date)) : '—'}</td>
+          <td style="white-space:nowrap">${r.sentDate ? escHtml(formatDate(r.sentDate)) : '—'}</td>
           <td>${escHtml(r.idName) || '—'}</td>
           <td>${escHtml(r.machine) || '—'}</td>
           <td>${escHtml(r.dept) || '—'}</td>
