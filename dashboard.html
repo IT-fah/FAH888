@@ -520,15 +520,15 @@ function render() {
   const by = (l, k) => l.filter(r => r.src === k).length;
   const sub = l => SOURCES.map(s => s.name.replace('เครื่อง','') + ' ' + by(l, s.key)).join(' · ');
 
-  let pIn = null, pOut = null;
-  if (!range.all && isFinite(range.start) && isFinite(range.end)) {
-    const len = range.end - range.start + 1, ps = range.start - len, pe = range.start - 1, inR = t => !isNaN(t) && t >= ps && t <= pe;
-    pIn = records.filter(r => inR(toTime(r.date))).length; pOut = records.filter(r => inR(toTime(r.sentDate))).length;
-  }
-  const vs = pIn === null ? '' : ' จากช่วงก่อนหน้า<br>';
-  $('k-in').textContent = fmt(inP.length);        $('k-in-s').innerHTML = dl(inP.length, pIn, true) + vs + sub(inP);
-  $('k-out').textContent = fmt(outP.length);      $('k-out-s').innerHTML = dl(outP.length, pOut, true) + vs + sub(outP);
-  $('k-pending').textContent = fmt(waitAll.length); $('k-pending-s').innerHTML = 'ทุกช่วงเวลา ณ ตอนนี้<br>' + sub(waitAll);
+  const allN = records.length;
+  const kpi = (idV, idS, list, note) => {
+    $(idV).textContent = isPct() ? pctOf(list.length, allN) : fmt(list.length);
+    const parts = SOURCES.map(s => s.name.replace('เครื่อง','') + ' ' + (isPct() ? pctOf(by(list, s.key), list.length) : by(list, s.key))).join(' · ');
+    $(idS).innerHTML = (isPct() ? fmt(list.length) + ' รายการ · ของทั้งหมด ' + fmt(allN) + '<br>' : note + '<br>') + parts;
+  };
+  kpi('k-in', 'k-in-s', inP, 'ช่วงที่เลือก');
+  kpi('k-out', 'k-out-s', outP, 'ช่วงที่เลือก');
+  kpi('k-pending', 'k-pending-s', waitAll, 'ทุกช่วงเวลา ณ ตอนนี้');
 
   renderTrend(); renderDonut(inP); renderPipe(inP); renderMonthly(); renderYear();
 
