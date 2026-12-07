@@ -32,24 +32,28 @@ h1{font-family:'Prompt',sans-serif;font-weight:600;font-size:1.5rem;color:var(--
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover{opacity:.9}
 @media (prefers-color-scheme:dark){.btn.pri{color:#0d1420}}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn:focus-visible,.nav a:focus-visible,.menu summary:focus-visible,.menu button:focus-visible,.filter select:focus-visible,.filter input:focus-visible,.ib:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn:focus-visible,.nav a:focus-visible,.menu summary:focus-visible,.menu button:focus-visible,.filter select:focus-visible,.filter input:focus-visible,.ib:focus-visible,.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .banner{display:none;background:var(--orange-s);color:var(--orange);border-radius:10px;padding:10px 14px;font-size:.86rem;font-weight:600}
 .banner.show{display:block}
 .filter{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 16px;box-shadow:var(--shadow)}
 .filter label,.filter .range{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink2)}
 .filter select,.filter input{font:inherit;font-size:.84rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.seg{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink2)}
+.seg .grp{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;font-weight:600;padding:5px 14px;border:0;background:var(--card);color:var(--ink2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#0d1420}}
 .plabel{margin-left:auto;font-size:.82rem;font-weight:600;color:var(--ink2)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
 .left,.side{display:flex;flex-direction:column;gap:16px;min-width:0}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.kpi{background:var(--card);border-radius:14px;padding:16px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start;min-width:0}
-.kpi .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--cs);color:var(--c)}
+.kpi{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start;min-width:0}
+.kpi .ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--cs);color:var(--c)}
 .kpi:nth-child(1){--c:var(--blue);--cs:var(--blue-s)}.kpi:nth-child(2){--c:var(--green);--cs:var(--green-s)}.kpi:nth-child(3){--c:var(--orange);--cs:var(--orange-s)}
-.kpi:nth-child(4){--c:var(--red);--cs:var(--red-s)}.kpi:nth-child(5){--c:var(--teal);--cs:var(--teal-s)}.kpi:nth-child(6){--c:var(--purple);--cs:var(--purple-s)}
-.kpi .l{font-size:.8rem;font-weight:600;color:var(--ink2)}
-.kpi .v{font-family:'Prompt',sans-serif;font-weight:600;font-size:1.75rem;line-height:1.25;color:var(--ink)}
-.kpi .v small{font-size:.9rem;font-weight:500;color:var(--ink2);margin-left:3px}
-.kpi .s{font-size:.76rem;color:var(--ink2)}
+.kpi .l{font-size:.86rem;font-weight:600;color:var(--ink2)}
+.kpi .v{font-family:'Prompt',sans-serif;font-weight:600;font-size:2.1rem;line-height:1.25;color:var(--ink)}
+.kpi .s{font-size:.78rem;color:var(--ink2)}
 .dl{font-weight:700;margin-right:4px;color:var(--ink2)}.dl.ok{color:var(--green)}.dl.bad{color:var(--red)}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
 .panel{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
@@ -82,7 +86,7 @@ svg text{font-family:'Sarabun',sans-serif;fill:var(--ink2);font-size:11px}
 .dleg div{display:flex;align-items:center;gap:8px}
 .dleg i{width:10px;height:10px;border-radius:3px;flex:none}
 .dleg b{margin-left:auto}.dleg span{color:var(--ink2);min-width:42px;text-align:right}
-.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--hl);border-top:3px solid var(--c)}
 .step .n{font-family:'Prompt',sans-serif;font-weight:600;font-size:1.5rem;color:var(--c);line-height:1.2}
 .step .t{font-size:.82rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -168,7 +172,7 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
   :root:root:root{--bg:#fff;--card:#fff;--ink:#0f1b2d;--ink2:#4a5b70;--ink3:#8493a5;--line:#cdd6e1;--grid:#e6ebf1;--hl:#f1f4f9;--shadow:none;--blue:#3b6cf6;--blue-s:#e8eeff;--green:#16a37f;--green-s:#e2f6ef;--orange:#f08a24;--orange-s:#fff0dd;--purple:#7c5cf0;--purple-s:#eee9ff;--teal:#0ea5b7;--teal-s:#dff4f7;--red:#e5484d;--red-s:#fde8e9;color-scheme:light}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;font-size:12.5px}
-  .topnav,.actions,.banner,#tip,.filter label,.filter .range,dialog,.head .stamp,.head h1,.head .org,.side{display:none!important}
+  .topnav,.actions,.banner,#tip,.filter label,.filter .range,.seg,dialog,.head .stamp,.head h1,.head .org,.side{display:none!important}
   .layout{display:block}
   .rpt{display:block;border-bottom:3px solid #12294a;padding-bottom:8px}
   .rpt h1{font-size:1.4rem;color:#12294a;display:block!important}
@@ -215,7 +219,7 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
   </div>
   <div class="banner" id="banner"></div>
 
-  <section class="filter" aria-label="เลือกช่วงเวลา">
+  <section class="filter" aria-label="เลือกช่วงเวลาและรูปแบบการแสดงผล">
     <label>ช่วงเวลา
       <select id="periodSel">
         <option value="30">30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option>
@@ -227,6 +231,13 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
     <span class="range" id="customWrap" hidden>
       <input type="date" id="fromD" aria-label="ตั้งแต่วันที่"/> ถึง <input type="date" id="toD" aria-label="ถึงวันที่"/>
     </span>
+    <div class="seg" id="viewSeg" role="group" aria-label="รูปแบบการแสดงผล">
+      <span>แสดงเป็น</span>
+      <span class="grp">
+        <button type="button" data-m="num" aria-pressed="true">ตัวเลข</button>
+        <button type="button" data-m="pct" aria-pressed="false">เปอร์เซ็นต์</button>
+      </span>
+    </div>
     <span class="plabel" id="plabel"></span>
   </section>
 
@@ -235,10 +246,7 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
     <section class="kpis" aria-label="สรุปตัวเลข">
       <div class="kpi"><div class="ico" id="i-in"></div><div><div class="l">รับเข้า (ช่วงที่เลือก)</div><div class="v num" id="k-in">—</div><div class="s" id="k-in-s"></div></div></div>
       <div class="kpi"><div class="ico" id="i-out"></div><div><div class="l">ส่งออก (ช่วงที่เลือก)</div><div class="v num" id="k-out">—</div><div class="s" id="k-out-s"></div></div></div>
-      <div class="kpi"><div class="ico" id="i-pend"></div><div><div class="l">ค้างส่ง จากที่รับในช่วงนี้</div><div class="v num" id="k-pending">—</div><div class="s" id="k-pending-s"></div></div></div>
-      <div class="kpi"><div class="ico" id="i-back"></div><div><div class="l">ค้างส่งสะสมทั้งหมด</div><div class="v num" id="k-backlog">—</div><div class="s" id="k-backlog-s"></div></div></div>
-      <div class="kpi"><div class="ico" id="i-rate"></div><div><div class="l">อัตราส่งแล้ว</div><div class="v num" id="k-rate">—</div><div class="s" id="k-rate-s"></div></div></div>
-      <div class="kpi"><div class="ico" id="i-days"></div><div><div class="l">เวลาเฉลี่ยรับ → ส่ง</div><div class="v num" id="k-days">—</div><div class="s" id="k-days-s"></div></div></div>
+      <div class="kpi"><div class="ico" id="i-pend"></div><div><div class="l">รอดำเนินการ (ทั้งหมด)</div><div class="v num" id="k-pending">—</div><div class="s" id="k-pending-s"></div></div></div>
     </section>
 
     <section class="grid">
@@ -248,18 +256,22 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
         <div id="trend"></div>
       </div>
       <div class="panel c4">
-        <h2>สัดส่วนตามหน้า</h2><div class="sub">รับเข้าในช่วงที่เลือก</div>
+        <h2>สัดส่วนอุปกรณ์ที่รับเข้า</h2><div class="sub">แยกตามประเภท: เครื่องพนักงาน · อุปกรณ์เสริม · เครื่องหน้าร้าน</div>
         <div class="donut-wrap" id="donut"></div>
       </div>
 
-      <div class="panel c12">
-        <h2 style="margin-bottom:12px">สถานะ</h2>
-        <div class="pipe" id="pipe"></div>
+      <div class="panel c6">
+        <h2>สถานะเครื่องพนักงาน</h2><div class="sub" id="pipeEmpSub"></div>
+        <div class="pipe" id="pipeEmp"></div>
+      </div>
+      <div class="panel c6">
+        <h2>สถานะเครื่องหน้าร้าน + อุปกรณ์เสริม</h2><div class="sub" id="pipeOtherSub"></div>
+        <div class="pipe" id="pipeOther"></div>
       </div>
 
       <div class="panel c4">
         <h2>แผนกที่มีเครื่องมากที่สุด</h2><div class="sub">เครื่องพนักงาน 8 อันดับแรก</div>
-        <div class="legend"><span><i class="sw-a"></i>ค้างส่ง</span><span><i class="sw-b"></i>ส่งแล้ว</span></div>
+        <div class="legend"><span><i class="sw-a"></i>ยังไม่ส่งมอบ</span><span><i class="sw-b"></i>ส่งมอบแล้ว</span></div>
         <div class="hb" id="empDept"></div>
       </div>
       <div class="panel c4">
@@ -269,34 +281,30 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
       </div>
       <div class="panel c4">
         <h2>ผู้ดำเนินการ</h2><div class="sub">จำนวนงาน 8 อันดับแรก</div>
-        <div class="legend"><span><i class="sw-a"></i>ค้างส่ง</span><span><i class="sw-b"></i>ส่งแล้ว</span></div>
+        <div class="legend"><span><i class="sw-a"></i>ยังไม่ส่งมอบ</span><span><i class="sw-b"></i>ส่งมอบแล้ว</span></div>
         <div class="hb" id="opers"></div>
       </div>
 
       <div class="panel c4">
-        <h2>สถานะเครื่องพนักงาน</h2><div class="sub">จำนวนเครื่องตามสถานะ</div>
-        <div class="hb" id="empStatus"></div>
-      </div>
-      <div class="panel c4">
-        <h2>อุปกรณ์เสริมตามประเภท</h2><div class="sub">แยกค้างส่ง / ส่งแล้ว</div>
-        <div class="legend"><span><i class="sw-a"></i>ค้างส่ง</span><span><i class="sw-b"></i>ส่งแล้ว</span></div>
+        <h2>อุปกรณ์เสริมตามประเภท</h2><div class="sub">แยกยังไม่ส่งมอบ / ส่งมอบแล้ว</div>
+        <div class="legend"><span><i class="sw-a"></i>ยังไม่ส่งมอบ</span><span><i class="sw-b"></i>ส่งมอบแล้ว</span></div>
         <div class="hb" id="accType"></div>
       </div>
       <div class="panel c4">
         <h2>เครื่องหน้าร้านตามประเภทการเบิก</h2><div class="sub">ร้านใหม่ · เบิกเพิ่ม · ทดแทน · NPI</div>
-        <div class="legend"><span><i class="sw-a"></i>ค้างส่ง</span><span><i class="sw-b"></i>ส่งแล้ว</span></div>
+        <div class="legend"><span><i class="sw-a"></i>ยังไม่ส่งมอบ</span><span><i class="sw-b"></i>ส่งมอบแล้ว</span></div>
         <div class="hb" id="storeWd"></div>
       </div>
-
       <div class="panel c4">
         <h2>เครื่องหน้าร้านตามประเภทเครื่อง</h2><div class="sub">NB · PC · MACBook ฯลฯ</div>
-        <div class="legend"><span><i class="sw-a"></i>ค้างส่ง</span><span><i class="sw-b"></i>ส่งแล้ว</span></div>
+        <div class="legend"><span><i class="sw-a"></i>ยังไม่ส่งมอบ</span><span><i class="sw-b"></i>ส่งมอบแล้ว</span></div>
         <div class="hb" id="storeType"></div>
       </div>
-      <div class="panel c8">
+
+      <div class="panel c12">
         <h2>สรุปตามประเภทงาน</h2><div class="sub">ช่วงเวลาที่เลือก</div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>ประเภทงาน</th><th class="n">รับเข้า</th><th class="n">ส่งออก</th><th class="n">ค้างส่ง</th><th class="n">ส่งแล้ว</th></tr></thead>
+          <thead><tr><th>ประเภทงาน</th><th class="n">รับเข้า</th><th class="n">ส่งออก</th><th class="n">ยังไม่ส่งมอบ</th><th class="n">ส่งมอบแล้ว (%)</th></tr></thead>
           <tbody id="sumBody"></tbody>
         </table></div>
       </div>
@@ -304,13 +312,13 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
       <section class="panel c12" id="yearPanel" hidden>
         <h2 id="yearTitle">สรุปทั้งปี</h2><div class="sub" id="yearSub"></div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>เดือน</th><th class="n">รับเข้า</th><th class="n">เครื่องพนักงาน</th><th class="n">อุปกรณ์เสริม</th><th class="n">เครื่องหน้าร้าน</th><th class="n">ส่งออก</th><th class="n">ค้างส่ง</th></tr></thead>
+          <thead><tr><th>เดือน</th><th class="n">รับเข้า</th><th class="n">เครื่องพนักงาน</th><th class="n">อุปกรณ์เสริม</th><th class="n">เครื่องหน้าร้าน</th><th class="n">ส่งออก</th><th class="n">ยังไม่ส่งมอบ</th></tr></thead>
           <tbody id="yearBody"></tbody><tfoot id="yearFoot"></tfoot>
         </table></div>
       </section>
 
       <div class="panel c6">
-        <h2>ค้างส่งนานที่สุด</h2><div class="sub">ค้างสะสมทุกช่วงเวลา · 8 รายการแรก</div>
+        <h2>รายการที่รอนานที่สุด</h2><div class="sub">ยังไม่ส่งมอบ · สะสมทุกช่วงเวลา · 8 รายการแรก</div>
         <div id="oldest"></div>
       </div>
       <div class="panel c6">
@@ -371,15 +379,14 @@ const srcName = k => SOURCES.find(s => s.key === k).name;
 const ICO = {
   in:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   out:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',
-  pend:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  back:'<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
-  rate:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>',
-  days:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'
+  pend:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
 };
-const ico = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-Object.entries({ 'i-in':'in', 'i-out':'out', 'i-pend':'pend', 'i-back':'back', 'i-rate':'rate', 'i-days':'days' }).forEach(([id, k]) => $(id).innerHTML = ico(ICO[k]));
+const ico = p => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+Object.entries({ 'i-in':'in', 'i-out':'out', 'i-pend':'pend' }).forEach(([id, k]) => $(id).innerHTML = ico(ICO[k]));
 
-function normalize(key, r) {
+const normStatus = s => /รอดำเนินการ/.test(s || '') ? 'รอดำเนินการ' : (s || '');
+function normalize(key, r) { const o = normalize0(key, r); o.status = normStatus(o.status); return o; }
+function normalize0(key, r) {
   const base = { src:key, raw:r, date:r.date || '', sentDate:r.sentDate || '', receiver:r.receiver || '', operator:(r.operator && r.operator !== '—') ? r.operator : '' };
   if (key === 'emp') return { ...base, label:(r.idName || '—') + (r.machine ? ' · ' + r.machine : ''), status:r.status || '', dept:r.dept || '', type:r.type || '' };
   if (key === 'acc') return { ...base, label:(r.type || '—') + (r.serial ? ' · ' + r.serial : ''), status:r.status || '', type:r.type || '' };
@@ -428,9 +435,15 @@ async function loadAll() {
 
 // ── ช่วงเวลา ──
 const isSent = r => !!r.sentDate;
+const isWaiting = r => /รอดำเนินการ/.test(r.status || '');
 const STORE_KEY = 'itf-dashboard-period';
+const VIEW_KEY = 'itf-dashboard-view';
 let period = { mode:'30', year:new Date().getFullYear(), from:'', to:'' };
 try { const sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (sv && sv.mode) period = { ...period, ...sv }; } catch (e) {}
+let viewMode = 'num';
+try { const v = localStorage.getItem(VIEW_KEY); if (v === 'pct' || v === 'num') viewMode = v; } catch (e) {}
+const isPct = () => viewMode === 'pct';
+const pctOf = (v, t) => t ? Math.round(v / t * 100) + '%' : '0%';
 let range = { all:true, start:-Infinity, end:Infinity, label:'' };
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 const toInput = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
@@ -472,6 +485,7 @@ function applyUI() {
   $('yearWrap').hidden = period.mode !== 'year';
   $('customWrap').hidden = period.mode !== 'custom';
   $('fromD').value = period.from || ''; $('toD').value = period.to || '';
+  document.querySelectorAll('#viewSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === viewMode)));
 }
 
 // ── ตัวช่วยคำนวณ ──
@@ -502,6 +516,7 @@ function render() {
   const outP = records.filter(r => r.sentDate && inRange(toTime(r.sentDate)));
   const pendP = inP.filter(r => !isSent(r));
   const backlog = records.filter(r => !isSent(r));
+  const waitAll = records.filter(isWaiting);
   const by = (l, k) => l.filter(r => r.src === k).length;
   const sub = l => SOURCES.map(s => s.name.replace('เครื่อง','') + ' ' + by(l, s.key)).join(' · ');
 
@@ -513,24 +528,16 @@ function render() {
   const vs = pIn === null ? '' : ' จากช่วงก่อนหน้า<br>';
   $('k-in').textContent = fmt(inP.length);        $('k-in-s').innerHTML = dl(inP.length, pIn, true) + vs + sub(inP);
   $('k-out').textContent = fmt(outP.length);      $('k-out-s').innerHTML = dl(outP.length, pOut, true) + vs + sub(outP);
-  $('k-pending').textContent = fmt(pendP.length); $('k-pending-s').textContent = sub(pendP);
-  $('k-backlog').textContent = fmt(backlog.length); $('k-backlog-s').textContent = 'ทุกช่วงเวลา ณ ตอนนี้';
-  const rate = inP.length ? Math.round((inP.length - pendP.length) / inP.length * 100) : null;
-  $('k-rate').innerHTML = rate === null ? '—' : rate + '<small>%</small>';
-  $('k-rate-s').textContent = 'ส่งแล้ว ' + fmt(inP.length - pendP.length) + ' จาก ' + fmt(inP.length) + ' รายการ';
-  const ad = avgDays(inP.filter(isSent));
-  $('k-days').innerHTML = ad === '—' ? '—' : ad + '<small>วัน</small>';
-  $('k-days-s').textContent = 'เฉพาะรายการที่ส่งแล้ว';
+  $('k-pending').textContent = fmt(waitAll.length); $('k-pending-s').innerHTML = 'ทุกช่วงเวลา ณ ตอนนี้<br>' + sub(waitAll);
 
   renderTrend(); renderDonut(inP); renderPipe(inP); renderMonthly(); renderYear();
 
-  const emp = inP.filter(r => r.src === 'emp'), store = inP.filter(r => r.src === 'store');
-  hbar('empStatus', countBy(emp, r => r.status || 'ไม่ระบุ').map(([k, v]) => ({ label:k, parts:[v] })), ['n']);
-  hbar('empDept', splitBy(emp, r => r.dept || 'ไม่ระบุ').slice(0, 8), ['a','b']);
-  hbar('opers', splitBy(inP, r => r.operator || 'ไม่ระบุ').slice(0, 8), ['a','b']);
-  hbar('accType', splitBy(inP.filter(r => r.src === 'acc'), r => r.type || 'ไม่ระบุ'), ['a','b']);
-  hbar('storeWd', splitBy(store, r => (r.wd || 'ไม่ระบุ').replace(/^NPI.*/, 'NPI')), ['a','b']);
-  hbar('storeType', splitBy(store, r => r.type || 'ไม่ระบุ'), ['a','b']);
+  const emp = inP.filter(r => r.src === 'emp'), store = inP.filter(r => r.src === 'store'), acc = inP.filter(r => r.src === 'acc');
+  hbar('empDept', splitBy(emp, r => r.dept || 'ไม่ระบุ').slice(0, 8), ['a','b'], emp.length);
+  hbar('opers', splitBy(inP, r => r.operator || 'ไม่ระบุ').slice(0, 8), ['a','b'], inP.length);
+  hbar('accType', splitBy(acc, r => r.type || 'ไม่ระบุ'), ['a','b'], acc.length);
+  hbar('storeWd', splitBy(store, r => (r.wd || 'ไม่ระบุ').replace(/^NPI.*/, 'NPI')), ['a','b'], store.length);
+  hbar('storeType', splitBy(store, r => r.type || 'ไม่ระบุ'), ['a','b'], store.length);
 
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
   $('sumBody').innerHTML = SOURCES.map(s => { const i = by(inP, s.key), p = by(pendP, s.key); return `<tr><td>${s.name}</td><td class="n num">${i}</td><td class="n num">${by(outP, s.key)}</td><td class="n num">${p}</td><td class="n num">${pct(i - p, i)}</td></tr>`; }).join('')
@@ -539,12 +546,12 @@ function render() {
   const rec = inP.filter(r => !isNaN(toTime(r.date))).sort((a, b) => toTime(b.date) - toTime(a.date)).slice(0, 6);
   $('recent').innerHTML = rec.length ? rec.map(r => `<tr>
     <td class="num">${fmtDT(r.date)}</td><td class="src">${esc(srcName(r.src))}</td><td>${esc(r.label)}</td>
-    <td>${isSent(r) ? `<span class="tag sent">ส่งแล้ว</span>` : '<span class="tag pend">ค้างส่ง</span>'}</td></tr>`).join('')
+    <td>${isSent(r) ? `<span class="tag sent">ส่งมอบแล้ว</span>` : '<span class="tag pend">ยังไม่ส่งมอบ</span>'}</td></tr>`).join('')
     : '<tr><td colspan="4" class="empty">ไม่มีรายการในช่วงเวลานี้</td></tr>';
 
   const old = backlog.filter(r => !isNaN(toTime(r.date))).sort((a, b) => toTime(a.date) - toTime(b.date)).slice(0, 8);
   $('oldest').innerHTML = old.length ? old.map((r, i) => { const w = waiting(r); return `<div class="li"><div class="rk">${i + 1}</div><div class="t"><b>${esc(r.label)}</b><span>${esc(srcName(r.src))} · รับ ${fmtDate(r.date)}</span></div><span class="badge ${w > 14 ? 'r' : w > 7 ? 'o' : ''}">${w} วัน</span></div>`; }).join('')
-    : '<div class="empty">ไม่มีรายการค้างส่ง 🎉</div>';
+    : '<div class="empty">ส่งมอบครบทุกรายการแล้ว 🎉</div>';
 
   renderCal(); renderActivity(); renderInsight(inP, outP, backlog, emp);
 }
@@ -584,19 +591,33 @@ function renderTrend() {
 function renderDonut(inP) {
   const total = inP.length, parts = SOURCES.map(s => ({ s, n: by2(inP, s.key) }));
   function by2(l, k) { return l.filter(r => r.src === k).length; }
-  let svg = '<svg viewBox="0 0 42 42" role="img" aria-label="สัดส่วนรับเข้าตามหน้า"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--grid)" stroke-width="5"/>', cum = 0;
+  let svg = '<svg viewBox="0 0 42 42" role="img" aria-label="สัดส่วนอุปกรณ์ที่รับเข้าแยกตามประเภท"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--grid)" stroke-width="5"/>', cum = 0;
   if (total) parts.forEach(p => {
     const v = p.n / total * 100; if (!v) return;
     svg += `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${SRC_COL[p.s.key]}" stroke-width="5" stroke-dasharray="${v.toFixed(2)} ${(100 - v).toFixed(2)}" stroke-dashoffset="${(25 - cum).toFixed(2)}" data-tip="${esc(p.s.name)} · ${p.n} (${Math.round(v)}%)"/>`;
     cum += v;
   });
   svg += `<text class="big" x="21" y="22.5" text-anchor="middle">${fmt(total)}</text><text class="cap" x="21" y="27" text-anchor="middle">รายการ</text></svg>`;
-  $('donut').innerHTML = svg + '<div class="dleg">' + parts.map(p => `<div><i style="background:${SRC_COL[p.s.key]}"></i>${esc(p.s.name)}<b class="num">${p.n}</b><span class="num">${total ? Math.round(p.n / total * 100) : 0}%</span></div>`).join('') + '</div>';
+  $('donut').innerHTML = svg + '<div class="dleg">' + parts.map(p => {
+    const pc = total ? Math.round(p.n / total * 100) + '%' : '0%';
+    return `<div><i style="background:${SRC_COL[p.s.key]}"></i>${esc(p.s.name)}<b class="num">${isPct() ? pc : p.n}</b><span class="num">${isPct() ? p.n : pc}</span></div>`;
+  }).join('') + '</div>';
 }
 
+function pipeHtml(list) {
+  const total = list.length, rows = countBy(list, r => r.status || 'ไม่ระบุ').slice(0, 6);
+  if (!rows.length) return '<div class="empty">ยังไม่มีข้อมูล</div>';
+  return rows.map(([k, v], i) => {
+    const pc = pctOf(v, total);
+    return `<div class="step" style="--c:${STEP_COL[i % STEP_COL.length]}" title="${esc(k)}"><div class="n num">${isPct() ? pc : fmt(v)}</div><div class="t">${esc(k)}</div><div class="p num">${isPct() ? fmt(v) + ' รายการ' : pc + ' ของทั้งหมด'}</div><div class="bar"><i style="width:${(v / total * 100).toFixed(1)}%"></i></div></div>`;
+  }).join('');
+}
 function renderPipe(inP) {
-  const rows = countBy(inP, r => r.status || 'ไม่ระบุ').slice(0, 6), total = inP.length;
-  $('pipe').innerHTML = rows.length ? rows.map(([k, v], i) => `<div class="step" style="--c:${STEP_COL[i % STEP_COL.length]}" title="${esc(k)}"><div class="n num">${fmt(v)}</div><div class="t">${esc(k)}</div><div class="p num">${Math.round(v / total * 100)}% ของทั้งหมด</div><div class="bar"><i style="width:${(v / total * 100).toFixed(1)}%"></i></div></div>`).join('') : '<div class="empty">ยังไม่มีข้อมูล</div>';
+  const emp = inP.filter(r => r.src === 'emp'), other = inP.filter(r => r.src !== 'emp');
+  $('pipeEmp').innerHTML = pipeHtml(emp);
+  $('pipeOther').innerHTML = pipeHtml(other);
+  $('pipeEmpSub').textContent = 'รวม ' + fmt(emp.length) + ' รายการ · ช่วงที่เลือก';
+  $('pipeOtherSub').textContent = 'รวม ' + fmt(other.length) + ' รายการ · ช่วงที่เลือก';
 }
 
 function monthlyTable(year, keys) {
@@ -617,19 +638,21 @@ function renderYear() {
   const tot = rows.reduce((a, x) => ({ inn:a.inn + x.inn, out:a.out + x.out, pend:a.pend + x.pend, emp:a.emp + x.src.emp, acc:a.acc + x.src.acc, store:a.store + x.src.store }), { inn:0, out:0, pend:0, emp:0, acc:0, store:0 });
   const peak = rows.reduce((a, x) => x.inn > a.inn ? x : a, rows[0]);
   $('yearTitle').textContent = 'สรุปทั้งปี ' + period.year;
-  $('yearSub').textContent = 'รับเข้า ' + fmt(tot.inn) + ' · ส่งออก ' + fmt(tot.out) + ' · ค้างส่ง ' + fmt(tot.pend) + (tot.inn ? ' · เดือนที่รับเข้ามากที่สุด ' + MONTHS[peak.m] + ' (' + peak.inn + ')' : '');
+  $('yearSub').textContent = 'รับเข้า ' + fmt(tot.inn) + ' · ส่งออก ' + fmt(tot.out) + ' · ยังไม่ส่งมอบ ' + fmt(tot.pend) + (tot.inn ? ' · เดือนที่รับเข้ามากที่สุด ' + MONTHS[peak.m] + ' (' + peak.inn + ')' : '');
   const tr = (n, x) => `<tr><td>${n}</td><td class="n num">${x.inn}</td><td class="n num">${x.src ? x.src.emp : x.emp}</td><td class="n num">${x.src ? x.src.acc : x.acc}</td><td class="n num">${x.src ? x.src.store : x.store}</td><td class="n num">${x.out}</td><td class="n num">${x.pend}</td></tr>`;
   $('yearBody').innerHTML = rows.map(x => tr(MONTHS[x.m], x)).join('');
   $('yearFoot').innerHTML = tr('รวมทั้งปี', tot);
 }
 
-function hbar(id, rows, cls) {
+function hbar(id, rows, cls, total) {
   const el = $(id);
   if (!rows.length) { el.innerHTML = '<div class="empty">ยังไม่มีข้อมูล</div>'; return; }
-  const sum = r => r.parts.reduce((a, b) => a + b, 0), max = Math.max(...rows.map(sum), 1), names = ['ค้างส่ง', 'ส่งแล้ว'];
+  const sum = r => r.parts.reduce((a, b) => a + b, 0), max = Math.max(...rows.map(sum), 1), names = ['ยังไม่ส่งมอบ', 'ส่งมอบแล้ว'];
+  const grand = total || rows.reduce((a, r) => a + sum(r), 0) || 1;
+  const show = v => isPct() ? pctOf(v, grand) : v;
   el.innerHTML = rows.map(r => `<div class="hb-row"><div class="hb-l" title="${esc(r.label)}">${esc(r.label)}</div><div class="hb-track">${
-    r.parts.map((v, i) => v ? `<div class="hb-seg ${cls[i]}" style="width:${(v / max * 100).toFixed(2)}%" data-tip="${esc(r.label)} · ${cls.length > 1 ? names[i] + ' ' : ''}${v}"></div>` : '').join('')
-  }</div><div class="hb-v num">${sum(r)}</div></div>`).join('');
+    r.parts.map((v, i) => v ? `<div class="hb-seg ${cls[i]}" style="width:${(v / max * 100).toFixed(2)}%" data-tip="${esc(r.label)} · ${cls.length > 1 ? names[i] + ' ' : ''}${show(v)}"></div>` : '').join('')
+  }</div><div class="hb-v num">${show(sum(r))}</div></div>`).join('');
 }
 
 function renderMonthly() {
@@ -718,13 +741,12 @@ function renderInsight(inP, outP, backlog, emp) {
   const L = [];
   if (!inP.length) L.push('ยังไม่มีรายการรับเข้าในช่วงเวลานี้');
   else {
-    L.push(`ช่วงนี้รับเข้า <b>${fmt(inP.length)}</b> · ส่งออก <b>${fmt(outP.length)}</b> รายการ` + (outP.length >= inP.length ? ' (ส่งออกไม่น้อยกว่ารับเข้า)' : ' (รับเข้ามากกว่าส่งออก งานค้างอาจเพิ่ม)'));
+    L.push(`ช่วงนี้รับเข้า <b>${fmt(inP.length)}</b> · ส่งออก <b>${fmt(outP.length)}</b> รายการ` + (outP.length >= inP.length ? ' (ส่งออกไม่น้อยกว่ารับเข้า)' : ' (รับเข้ามากกว่าส่งออก งานคงเหลืออาจเพิ่มขึ้น)'));
     const dp = splitBy(emp, r => r.dept || 'ไม่ระบุ')[0]; if (dp) L.push(`แผนกที่มีเครื่องมากที่สุด: <b>${esc(dp.label)}</b> (${dp.parts[0] + dp.parts[1]} เครื่อง)`);
     const op = splitBy(inP.filter(r => r.operator), r => r.operator)[0]; if (op) L.push(`ผู้ดำเนินการมากที่สุด: <b>${esc(op.label)}</b> (${op.parts[0] + op.parts[1]} งาน)`);
-    const ad = avgDays(inP.filter(isSent)); if (ad !== '—') L.push(`ส่งมอบเฉลี่ยใช้เวลา <b>${ad}</b> วัน`);
   }
   const o14 = backlog.filter(r => waiting(r) > 14).length;
-  L.push(o14 ? `ค้างส่งเกิน 14 วัน <b>${fmt(o14)}</b> รายการ ควรติดตาม` : 'ไม่มีรายการค้างส่งเกิน 14 วัน');
+  L.push(o14 ? `รอส่งมอบเกิน 14 วัน <b>${fmt(o14)}</b> รายการ ควรติดตาม` : 'ไม่มีรายการที่รอส่งมอบเกิน 14 วัน');
   $('insight').innerHTML = L.map(x => `<li>${x}</li>`).join('');
 }
 
@@ -762,7 +784,7 @@ function sheetRows(key, sel) {
   const cols = colsOf(key).filter(([k]) => !sel || sel.includes(k));
   return periodRecords().filter(r => r.src === key && xf(r)).sort((a, b) => toTime(a.date) - toTime(b.date)).map((r, i) => {
     const o = { 'ลำดับ': i + 1 };
-    cols.forEach(([k, h]) => { o[h] = k === '_st' ? (isSent(r) ? 'ส่งแล้ว' : 'ค้างส่ง') : k === '_days' ? (daysTaken(r) ?? '') : DATE_KEYS.includes(k) ? fmtDT(r.raw[k]) : (r.raw[k] ?? ''); });
+    cols.forEach(([k, h]) => { o[h] = k === '_st' ? (isSent(r) ? 'ส่งมอบแล้ว' : 'ยังไม่ส่งมอบ') : k === '_days' ? (daysTaken(r) ?? '') : DATE_KEYS.includes(k) ? fmtDT(r.raw[k]) : (r.raw[k] ?? ''); });
     return o;
   });
 }
@@ -782,7 +804,7 @@ function summaryRows(keys, scopeName) {
   const inL = periodRecords().filter(r => keys.includes(r.src) && xf(r));
   const rows = [['รายงานสรุปการรับ–ส่งอุปกรณ์ · IT Facilities Dept.'], ['วันที่ส่งออก', fmtDT(new Date().toISOString())], ['ช่วงเวลา', range.label], ['ขอบเขตข้อมูล', scopeName]];
   if (isSample) rows.push(['หมายเหตุ', 'ข้อมูลตัวอย่าง (ยังไม่ได้เชื่อมต่อข้อมูลจริง)']);
-  rows.push([], ['1. สรุปภาพรวม'], ['หน้า', 'รับเข้า', 'ส่งออก', 'ค้างส่ง (จากที่รับ)', 'ส่งแล้ว (%)', 'เวลาเฉลี่ยรับ→ส่ง (วัน)']);
+  rows.push([], ['1. สรุปภาพรวม'], ['หน้า', 'รับเข้า', 'ส่งออก', 'ยังไม่ส่งมอบ (จากที่รับ)', 'ส่งมอบแล้ว (%)', 'เวลาเฉลี่ยรับ→ส่ง (วัน)']);
   let ti = 0, to = 0, tp = 0;
   keys.forEach(k => {
     const l = inL.filter(r => r.src === k), o = records.filter(r => r.src === k && xf(r) && r.sentDate && inRange(toTime(r.sentDate))).length, p = l.filter(r => !isSent(r)).length;
@@ -790,9 +812,9 @@ function summaryRows(keys, scopeName) {
     rows.push([srcName(k), l.length, o, p, l.length ? Math.round((l.length - p) / l.length * 100) + '%' : '—', avgDays(l)]);
   });
   rows.push(['รวม', ti, to, tp, ti ? Math.round((ti - tp) / ti * 100) + '%' : '—', avgDays(inL)]);
-  rows.push(['ค้างส่งสะสมทั้งหมด (ทุกช่วงเวลา ณ ตอนนี้)', records.filter(r => keys.includes(r.src) && xf(r) && !isSent(r)).length]);
+  rows.push(['รอดำเนินการทั้งหมด (ทุกช่วงเวลา ณ ตอนนี้)', records.filter(r => keys.includes(r.src) && xf(r) && isWaiting(r)).length]);
   [['2. สรุปตามสถานะ', 'สถานะ', r => r.status], ['3. สรุปตามผู้ดำเนินการ', 'ผู้ดำเนินการ', r => r.operator], ['4. สรุปตามผู้รับเครื่อง', 'ผู้รับเครื่อง', r => r.receiver]].forEach(([t, h, fn]) => {
-    rows.push([], [t], [h, 'ทั้งหมด', 'ส่งแล้ว', 'ค้างส่ง']); tally(inL, fn).forEach(x => rows.push(x));
+    rows.push([], [t], [h, 'ทั้งหมด', 'ส่งมอบแล้ว', 'ยังไม่ส่งมอบ']); tally(inL, fn).forEach(x => rows.push(x));
   });
   return rows;
 }
@@ -811,10 +833,10 @@ function exportXlsx(scope, cols, vals) {
   xf = vals ? r => r.src !== scope || vals.includes(FILT[scope][1](r)) : () => true;
   const wb = XLSX.utils.book_new();
   const sum = XLSX.utils.aoa_to_sheet(summaryRows(keys, scopeName));
-  sum['!cols'] = [{ wch: 36 }, { wch: 14 }, { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 22 }];
+  sum['!cols'] = [{ wch: 36 }, { wch: 14 }, { wch: 12 }, { wch: 24 }, { wch: 16 }, { wch: 22 }];
   XLSX.utils.book_append_sheet(wb, sum, 'สรุป');
   const year = period.mode === 'year' ? period.year : new Date().getFullYear();
-  const mrows = [['เดือน ' + year, 'รับเข้า', 'เครื่องพนักงาน', 'อุปกรณ์เสริม', 'เครื่องหน้าร้าน', 'ส่งออก', 'ค้างส่ง']];
+  const mrows = [['เดือน ' + year, 'รับเข้า', 'เครื่องพนักงาน', 'อุปกรณ์เสริม', 'เครื่องหน้าร้าน', 'ส่งออก', 'ยังไม่ส่งมอบ']];
   const t = monthlyTable(year, keys);
   t.forEach(x => mrows.push([MONTHS[x.m], x.inn, x.src.emp, x.src.acc, x.src.store, x.out, x.pend]));
   const sm = f => t.reduce((a, x) => a + f(x), 0);
@@ -854,6 +876,12 @@ $('periodSel').addEventListener('change', e => {
 $('yearSel').addEventListener('change', e => { period.year = parseInt(e.target.value, 10); saveP(); render(); });
 $('fromD').addEventListener('change', e => { period.from = e.target.value; saveP(); render(); });
 $('toD').addEventListener('change', e => { period.to = e.target.value; saveP(); render(); });
+$('viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  viewMode = b.dataset.m;
+  try { localStorage.setItem(VIEW_KEY, viewMode); } catch (err) {}
+  render();
+});
 document.addEventListener('click', e => { const m = $('exportMenu'); if (m.open && (!m.contains(e.target) || e.target.closest('.items button'))) m.open = false; });
 $('xlsxBtn').addEventListener('click', openXlsxDialog);
 $('xlOpts').addEventListener('change', e => renderCols(e.target.value));
