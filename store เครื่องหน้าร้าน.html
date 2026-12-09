@@ -1897,6 +1897,8 @@
 
   function showSummary(mode, r, person, dateIso, note) {
     const isSend = mode === 'send';
+    // ส่ง 1 เครื่อง ใช้รูปแบบเดียวกับส่งหลายเครื่อง
+    if (isSend) { showBulkSummary([r], person, dateIso, note); return; }
     openDone([
       isSend ? '📦 สรุปการส่งเครื่องหน้าร้าน' : '📦 สรุปการรับเครื่องหน้าร้าน', '',
       `ID ร้าน: ${r.shopId || '—'}`,
