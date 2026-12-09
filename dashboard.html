@@ -47,10 +47,11 @@ h1{font-family:'Prompt',sans-serif;font-weight:600;font-size:1.5rem;color:var(--
 .plabel{margin-left:auto;font-size:.82rem;font-weight:600;color:var(--ink2)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
 .left,.side{display:flex;flex-direction:column;gap:16px;min-width:0}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .kpi{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start;min-width:0}
 .kpi .ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--cs);color:var(--c)}
 .kpi:nth-child(1){--c:var(--blue);--cs:var(--blue-s)}.kpi:nth-child(2){--c:var(--green);--cs:var(--green-s)}.kpi:nth-child(3){--c:var(--orange);--cs:var(--orange-s)}
+.kpi:nth-child(4){--c:var(--purple);--cs:var(--purple-s)}
 .kpi .l{font-size:.86rem;font-weight:600;color:var(--ink2)}
 .kpi .v{font-family:'Prompt',sans-serif;font-weight:600;font-size:2.1rem;line-height:1.25;color:var(--ink)}
 .kpi .s{font-size:.78rem;color:var(--ink2)}
@@ -247,6 +248,7 @@ dialog h3{font-family:'Prompt',sans-serif;font-size:1.05rem}
       <div class="kpi"><div class="ico" id="i-in"></div><div><div class="l">รับเข้า (ช่วงที่เลือก)</div><div class="v num" id="k-in">—</div><div class="s" id="k-in-s"></div></div></div>
       <div class="kpi"><div class="ico" id="i-out"></div><div><div class="l">ส่งออก (ช่วงที่เลือก)</div><div class="v num" id="k-out">—</div><div class="s" id="k-out-s"></div></div></div>
       <div class="kpi"><div class="ico" id="i-pend"></div><div><div class="l">รอดำเนินการ (ทั้งหมด)</div><div class="v num" id="k-pending">—</div><div class="s" id="k-pending-s"></div></div></div>
+      <div class="kpi"><div class="ico" id="i-ready"></div><div><div class="l">รอส่งมอบ (ทั้งหมด)</div><div class="v num" id="k-ready">—</div><div class="s" id="k-ready-s"></div></div></div>
     </section>
 
     <section class="grid">
@@ -379,10 +381,11 @@ const srcName = k => SOURCES.find(s => s.key === k).name;
 const ICO = {
   in:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   out:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',
+  ready:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>',
   pend:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
 };
 const ico = p => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-Object.entries({ 'i-in':'in', 'i-out':'out', 'i-pend':'pend' }).forEach(([id, k]) => $(id).innerHTML = ico(ICO[k]));
+Object.entries({ 'i-in':'in', 'i-out':'out', 'i-pend':'pend', 'i-ready':'ready' }).forEach(([id, k]) => $(id).innerHTML = ico(ICO[k]));
 
 const normStatus = s => /รอดำเนินการ/.test(s || '') ? 'รอดำเนินการ' : (s || '');
 function normalize(key, r) { const o = normalize0(key, r); o.status = normStatus(o.status); return o; }
@@ -436,6 +439,8 @@ async function loadAll() {
 // ── ช่วงเวลา ──
 const isSent = r => !!r.sentDate;
 const isWaiting = r => /รอดำเนินการ/.test(r.status || '');
+// รอส่งมอบ = ดำเนินการเสร็จแล้ว / พร้อมใช้งาน / รอหรือขาด WiFi ที่ยังไม่ได้ส่ง
+const isReady = r => !isSent(r) && /ดำเนินการเสร็จ|พร้อมใช้งาน|wi-?fi/i.test(r.status || '');
 const STORE_KEY = 'itf-dashboard-period';
 const VIEW_KEY = 'itf-dashboard-view';
 let period = { mode:'30', year:new Date().getFullYear(), from:'', to:'' };
@@ -529,6 +534,7 @@ function render() {
   kpi('k-in', 'k-in-s', inP, 'ช่วงที่เลือก');
   kpi('k-out', 'k-out-s', outP, 'ช่วงที่เลือก');
   kpi('k-pending', 'k-pending-s', waitAll, 'ทุกช่วงเวลา ณ ตอนนี้');
+  kpi('k-ready', 'k-ready-s', records.filter(isReady), 'ทุกช่วงเวลา ณ ตอนนี้');
 
   renderTrend(); renderDonut(inP); renderPipe(inP); renderMonthly(); renderYear();
 
@@ -605,7 +611,7 @@ function renderDonut(inP) {
 }
 
 function pipeHtml(list) {
-  const total = list.length, rows = countBy(list, r => r.status || 'ไม่ระบุ').slice(0, 6);
+  const total = list.length, rows = countBy(list, r => isReady(r) ? 'รอส่งมอบ' : (r.status || 'ไม่ระบุ')).slice(0, 6);
   if (!rows.length) return '<div class="empty">ยังไม่มีข้อมูล</div>';
   return rows.map(([k, v], i) => {
     const pc = pctOf(v, total);
@@ -813,6 +819,7 @@ function summaryRows(keys, scopeName) {
   });
   rows.push(['รวม', ti, to, tp, ti ? Math.round((ti - tp) / ti * 100) + '%' : '—', avgDays(inL)]);
   rows.push(['รอดำเนินการทั้งหมด (ทุกช่วงเวลา ณ ตอนนี้)', records.filter(r => keys.includes(r.src) && xf(r) && isWaiting(r)).length]);
+  rows.push(['รอส่งมอบทั้งหมด (ทุกช่วงเวลา ณ ตอนนี้)', records.filter(r => keys.includes(r.src) && xf(r) && isReady(r)).length]);
   [['2. สรุปตามสถานะ', 'สถานะ', r => r.status], ['3. สรุปตามผู้ดำเนินการ', 'ผู้ดำเนินการ', r => r.operator], ['4. สรุปตามผู้รับเครื่อง', 'ผู้รับเครื่อง', r => r.receiver]].forEach(([t, h, fn]) => {
     rows.push([], [t], [h, 'ทั้งหมด', 'ส่งมอบแล้ว', 'ยังไม่ส่งมอบ']); tally(inL, fn).forEach(x => rows.push(x));
   });
