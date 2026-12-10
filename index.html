@@ -2309,5 +2309,165 @@
   resetModal();
   loadFromSheets();
 </script>
+<script>
+/* ── ปุ่มเปลี่ยนสีธีม ── */
+(function () {
+  var KEY = 'itf_theme';
+  var COLORS = [
+    ['แดง', '#F44336'], ['ส้ม', '#FF9800'], ['เหลือง', '#FFEB3B'], ['เขียวอ่อน', '#8BC34A'],
+    ['เขียว', '#4CAF50'], ['เขียวน้ำทะเล', '#009688'], ['ฟ้า', '#03A9F4'], ['น้ำเงิน', '#2196F3'],
+    ['ม่วง', '#9C27B0'], ['ชมพู', '#E91E63'], ['น้ำตาล', '#795548'], ['เทา', '#9E9E9E'],
+    ['ขาว', '#FFFFFF'], ['ดำ', '#212121']
+  ];
+  var MODES = [['base', 'สีเดิม', null], ['tint', 'พาสเทล', '#FFFFFF'], ['shade', 'เข้ม', '#000000'], ['tone', 'หม่น', '#808080']];
+  var LEVELS = [15, 30, 45, 60, 75];
+
+  /* ── คำนวณสี ── */
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
+  function mix(a, b, p) {
+    var x = rgb(a), y = rgb(b);
+    return '#' + x.map(function (v, i) { return ('0' + Math.round(v * (1 - p) + y[i] * p).toString(16)).slice(-2); }).join('');
+  }
+  function lum(h) {
+    var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+  function palette(s) {
+    var base = COLORS[s.c][1];
+    var mode = MODES.filter(function (m) { return m[0] === s.m; })[0] || MODES[0];
+    var surface = mode[2] ? mix(base, mode[2], s.p / 100) : base;
+    var ink = surface === '#ffffff' || surface === '#FFFFFF' ? '#455a64' : surface;
+    /* สีตัวหนังสือ/ปุ่ม: เข้มขึ้นจนอ่านออกบนพื้นขาว */
+    for (var i = 0; i < 20 && contrast(ink, '#ffffff') < 5.5; i++) ink = mix(ink, '#000000', 0.1);
+    return {
+      surface: surface, ink: ink,
+      on: contrast(surface, '#ffffff') >= 3.3 ? '#ffffff' : '#1a2332',
+      pale: mix(ink, '#ffffff', 0.9), soft: mix(ink, '#ffffff', 0.95), light: mix(ink, '#ffffff', 0.35)
+    };
+  }
+
+  /* ── CSS: ทับสีน้ำเงินที่ฝังไว้ในหน้า + ตัดไล่สี/ลวดลายออกให้เรียบ ── */
+  var css = [
+    ':root{--tm-surface:#1565c0;--tm-on:#fff;--tm-soft:#f0f6ff}',
+    '.hero,thead,.modal-header,.confirm-header.blue,.sites-topnav .site-title .icon-wrap{background:var(--tm-surface);color:var(--tm-on)}',
+    '.hero::before{display:none}',
+    '.hero{padding-top:36px;padding-bottom:34px}',
+    '.hero h1{color:var(--tm-on);text-shadow:none}',
+    '.hero-logo{box-shadow:none;border-color:rgba(127,127,127,.35)}',
+    'thead{border-bottom:2px solid var(--blue)}',
+    '.modal-close{color:var(--tm-on)}',
+    'thead th.sortable:hover,thead th.sort-asc,thead th.sort-desc{background:rgba(127,127,127,.2)}',
+    'thead th.sort-asc .sort-icon .arrow-up,thead th.sort-desc .sort-icon .arrow-down{color:inherit}',
+    '.list-table th{background:var(--blue-pale)}',
+    '.btn-blue:hover{background:var(--blue);filter:brightness(.88)}',
+    'td.sorted-col,tbody tr:hover,tbody tr:nth-child(even):hover{background:var(--tm-soft)}',
+    'tbody tr:hover td.sorted-col{background:var(--blue-pale)}',
+    '.p-name{color:var(--blue)}',
+    '.rc-more{color:var(--blue)}',
+    '.ci-blue,.di-blue{background:var(--blue-pale)}',
+    '.btn-dots{background:var(--tm-soft)}',
+    '.pg button{color:var(--blue)}',
+    '.pg button.active{background:var(--blue);color:#fff}',
+    '.pg button:not(:disabled):not(.active):hover{background:var(--blue-pale)}',
+
+    '.sites-topnav{z-index:400;gap:8px}',
+    '.sites-topnav .site-title{white-space:nowrap}',
+    '.nav-links{margin-left:auto;min-width:0;overflow-x:auto}',
+    '.nav-link{white-space:nowrap}',
+    '.tm-wrap{position:relative;flex-shrink:0}',
+    '.tm-btn{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #dde3ec;background:#fff;color:#546e7a;font:600 .85rem Sarabun,sans-serif;cursor:pointer}',
+    '.tm-dot{width:14px;height:14px;border-radius:50%;background:var(--tm-surface);border:1px solid rgba(0,0,0,.2)}',
+    '.tm-panel{display:none;position:absolute;right:0;top:calc(100% + 10px);width:288px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #dde3ec;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:14px}',
+    '.tm-panel.open{display:block}',
+    '.tm-label{font-size:.76rem;font-weight:700;color:#546e7a;margin:0 0 7px}',
+    '.tm-colors{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}',
+    '.tm-sw{aspect-ratio:1;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer;padding:0}',
+    '.tm-sw[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #546e7a}',
+    '.tm-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-bottom:14px}',
+    '.tm-opt,.tm-reset{border:1px solid #dde3ec;background:#fff;color:#546e7a;border-radius:7px;padding:5px 2px;font:600 .8rem Sarabun,sans-serif;cursor:pointer}',
+    '.tm-opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}',
+    '.tm-opt:disabled{opacity:.4;cursor:default}',
+    '.tm-reset{width:100%}',
+    '@media (max-width:720px){.tm-btn{padding:0 9px}.tm-text{display:none}.sites-topnav .site-title{font-size:.82rem}}'
+  ].join('\n');
+  var style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var nav = document.querySelector('.sites-topnav');
+  if (!nav) return;
+
+  var state = null;
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && COLORS[saved.c]) state = saved;
+  } catch (e) {}
+
+  var wrap = document.createElement('div');
+  wrap.className = 'tm-wrap';
+  wrap.innerHTML =
+    '<button type="button" class="tm-btn" aria-label="เปลี่ยนสี" aria-expanded="false"><span class="tm-dot"></span><span class="tm-text">สี</span></button>' +
+    '<div class="tm-panel">' +
+      '<p class="tm-label">สีหลัก</p><div class="tm-colors">' +
+        COLORS.map(function (c, i) { return '<button type="button" class="tm-sw" data-c="' + i + '" title="' + c[0] + '" aria-label="' + c[0] + '" style="background:' + c[1] + '"></button>'; }).join('') +
+      '</div>' +
+      '<p class="tm-label">โทนสี</p><div class="tm-row">' +
+        MODES.map(function (m) { return '<button type="button" class="tm-opt" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') +
+      '</div>' +
+      '<p class="tm-label">ระดับการผสม (%)</p><div class="tm-row">' +
+        LEVELS.map(function (p) { return '<button type="button" class="tm-opt" data-p="' + p + '">' + p + '</button>'; }).join('') +
+      '</div>' +
+      '<button type="button" class="tm-reset">กลับเป็นสีเริ่มต้น</button>' +
+    '</div>';
+  nav.appendChild(wrap);
+
+  var btn = wrap.querySelector('.tm-btn');
+  var panel = wrap.querySelector('.tm-panel');
+  var VARS = ['--tm-surface', '--tm-on', '--tm-soft', '--blue', '--blue-mid', '--blue-light', '--blue-pale'];
+
+  function apply() {
+    var root = document.documentElement.style;
+    if (!state) {
+      VARS.forEach(function (v) { root.removeProperty(v); });
+    } else {
+      var c = palette(state);
+      [c.surface, c.on, c.soft, c.ink, c.ink, c.light, c.pale].forEach(function (val, i) { root.setProperty(VARS[i], val); });
+    }
+    wrap.querySelectorAll('[data-c]').forEach(function (b) { b.setAttribute('aria-pressed', !!state && +b.dataset.c === state.c); });
+    wrap.querySelectorAll('[data-m]').forEach(function (b) {
+      b.disabled = !state;
+      b.setAttribute('aria-pressed', !!state && b.dataset.m === state.m);
+    });
+    wrap.querySelectorAll('[data-p]').forEach(function (b) {
+      b.disabled = !state || state.m === 'base';
+      b.setAttribute('aria-pressed', !b.disabled && +b.dataset.p === state.p);
+    });
+  }
+  function save() {
+    try { state ? localStorage.setItem(KEY, JSON.stringify(state)) : localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function setOpen(open) {
+    panel.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open);
+  }
+
+  btn.addEventListener('click', function () { setOpen(!panel.classList.contains('open')); });
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('tm-reset')) state = null;
+    else if (b.dataset.c !== undefined) state = { c: +b.dataset.c, m: state ? state.m : 'tone', p: state ? state.p : 30 };
+    else if (b.dataset.m) state.m = b.dataset.m;
+    else if (b.dataset.p) state.p = +b.dataset.p;
+    apply(); save();
+  });
+  document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+  apply();
+})();
+</script>
 </body>
 </html>
