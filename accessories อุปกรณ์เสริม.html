@@ -794,22 +794,7 @@
   document.getElementById('errCloseBtn').addEventListener('click', closeErr);
   document.getElementById('errOverlay').addEventListener('click', e => { if (e.target.id === 'errOverlay') closeErr(); });
 
-  // ── API (มีโหมดตัวอย่างเมื่อไม่ได้ใส่ API_URL) ────────────────────────────
-  function sampleData() {
-    const d = new Date().toISOString();
-    return [
-      { date:d, type:'DVR 8CH 4T',        condition:'ใหม่', capacity:'',      serial:'DV8-0001', sentDate:d,  status:'ดำเนินการเสร็จแล้ว', operator:'สมชาย' },
-      { date:d, type:'DVR 8CH 4T',        condition:'เก่า', capacity:'',      serial:'DV8-0002', sentDate:'', status:'กำลังรอดำเนินการ',   operator:'สมชาย' },
-      { date:d, type:'DVR 16CH 6T',       condition:'ใหม่', capacity:'',      serial:'DV16-0001',sentDate:d,  status:'ดำเนินการเสร็จแล้ว', operator:'สมหญิง' },
-      { date:d, type:'Access Point(TP)',  condition:'ใหม่', capacity:'',      serial:'TP-0101',  sentDate:'', status:'กำลังรอดำเนินการ',   operator:'สมหญิง' },
-      { date:d, type:'Access Point(TP)',  condition:'เก่า', capacity:'',      serial:'TP-0102',  sentDate:'', status:'กำลังรอดำเนินการ',   operator:'สมชาย' },
-      { date:d, type:'Access Point(OMD)', condition:'ใหม่', capacity:'',      serial:'OMD-0001', sentDate:'', status:'กำลังรอดำเนินการ',   operator:'สมชาย' },
-      { date:d, type:'Box VPN',           condition:'เก่า', capacity:'',      serial:'VPN-0001', sentDate:d,  status:'ดำเนินการเสร็จแล้ว', operator:'สมหญิง' },
-      { date:d, type:'Router SIM',        condition:'ใหม่', capacity:'',      serial:'RS-0001',  sentDate:'', status:'กำลังรอดำเนินการ',   operator:'สมชาย' },
-      { date:d, type:'Harddisk',          condition:'ใหม่', capacity:'4 TB',  serial:'HDD-0001', sentDate:'', status:'ดำเนินการเสร็จแล้ว', operator:'สมชาย' },
-      { date:d, type:'Harddisk',          condition:'เก่า', capacity:'500 GB',serial:'HDD-0002', sentDate:'', status:'กำลังรอดำเนินการ',   operator:'สมหญิง' }
-    ];
-  }
+  
 
   async function apiPost(body) {
     if (!API_URL) {                       // โหมดตัวอย่าง: แก้ข้อมูลในหน้าเว็บอย่างเดียว
