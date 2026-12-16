@@ -369,6 +369,9 @@
       .info-cards { grid-template-columns:1fr; }
       .data-toolbar > .btn { flex:1 1 100%; }
     }
+    .chip-borrow { background:#c62828; color:#fff; }
+    tbody tr.row-borrow:not(.sel), tbody tr.row-borrow:not(.sel):hover { background:#ffd6d6; }
+    .rec-card.row-borrow:not(.sel) { background:#ffe3e3; border-color:#c62828; }
   </style>
 </head>
 <body>
@@ -534,6 +537,7 @@
             <option value="">-- เลือกสถานะ --</option>
             <option>กำลังรอดำเนินการ</option>
             <option>ดำเนินการเสร็จแล้ว</option>
+            <option>ยืมใช้งาน</option>
           </select>
         </div>
         <div class="form-group full">
@@ -738,14 +742,17 @@
   function escHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
+  const BORROW_STATUS = 'ยืมใช้งาน';
   function statusChip(s) {
     const t = escHtml(s) || '—';
     if (s === 'กำลังรอดำเนินการ')   return `<span class="chip chip-orange">⏳ ${t}</span>`;
     if (s === 'ดำเนินการเสร็จแล้ว') return `<span class="chip chip-green">✅ ${t}</span>`;
+    if (s === BORROW_STATUS)        return `<span class="chip chip-borrow">🤝 ${t}</span>`;
     return `<span class="chip chip-blue">${t}</span>`;
   }
   // สถานะ + ป้าย "ส่งแล้ว" เมื่อมีวันที่ส่ง
   function statusCell(r) {
+    if (r.status === BORROW_STATUS) return statusChip(r.status);
     return r.sentDate ? '<span class="chip chip-sent">📤 ส่งเครื่องแล้ว</span>' : statusChip(r.status);
   }
   function condChip(c) {
@@ -840,10 +847,17 @@
       </div>`;
     }).join('') + (() => {
       const tot = active.length, sent = active.filter(r => r.sentDate).length;
+      const borrowed = active.filter(r => r.status === BORROW_STATUS).length;
       return `<div class="info-card" style="--c:#1e88e5" onclick="openSentList()">
         <div class="ic-top"><div class="ic-emoji">📤</div><div class="ic-label">ส่งเครื่องแล้ว</div></div>
         <div class="ic-value">${sent}</div>
         <div class="ic-sub">จากทั้งหมด ${tot} รายการ · ยังไม่ส่ง ${tot - sent}</div>
+        <div class="ic-hint">👆 คลิกดูรายการ</div>
+      </div>
+      <div class="info-card" style="--c:#c62828" onclick="openBorrowList()">
+        <div class="ic-top"><div class="ic-emoji">🤝</div><div class="ic-label">ยืมใช้งาน</div></div>
+        <div class="ic-value">${borrowed}</div>
+        <div class="ic-sub">จากทั้งหมด ${tot} รายการ</div>
         <div class="ic-hint">👆 คลิกดูรายการ</div>
       </div>`;
     })();
@@ -914,7 +928,7 @@
         : String(start + i + 1);
       const trCls = bulkMode ? (selectable ? 'bulk-row' : 'bulk-off') + (checked && selectable ? ' sel' : '') : 'row-click';
       const up = rows.length > 3 && i >= rows.length - 2;
-      return `<tr data-idx="${r.origIdx}" class="${trCls}">
+      return `<tr data-idx="${r.origIdx}" class="${trCls}${r.status === BORROW_STATUS ? ' row-borrow' : ''}">
       <td>${firstCell}</td>
       <td><div class="d1">${formatDate(r.date)}</div></td>
       <td>${typeBlock(r)}</td>
@@ -931,7 +945,7 @@
       const checked = bulkSel.has(r.origIdx);
       const cls = 'rec-card' + (bulkMode ? (selectable ? '' : ' bulk-off') + (checked && selectable ? ' sel' : '') : '');
       const cb = bulkMode ? `<input type="checkbox" class="bulk-cb" ${selectable ? '' : 'disabled'} ${checked && selectable ? 'checked' : ''}/>` : '';
-      return `<div class="${cls}" data-idx="${r.origIdx}">
+      return `<div class="${cls}${r.status === BORROW_STATUS ? ' row-borrow' : ''}" data-idx="${r.origIdx}">
         <div class="rc-top">
           <span class="rc-date">${cb}🕐 รับ ${formatDate(r.date)}</span>
           ${statusCell(r)}
@@ -1206,6 +1220,19 @@
     document.getElementById('listCount').textContent = rows.length;
     document.getElementById('listBody').innerHTML = rows.length === 0
       ? `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div><p>ยังไม่มีเครื่องที่ส่งแล้ว</p></div></td></tr>`
+      : rows.map((r, n) => `<tr>
+          <td>${n + 1}</td><td>${formatDate(r.date)}</td><td>${formatDate(r.sentDate, '')}</td>
+          <td><span class="type-tag">${escHtml(r.type) || '—'}</span><br>${escHtml(r.serial) || '—'}</td><td>${condChip(r.condition)}</td><td>${escHtml(r.capacity) || '—'}</td><td>${statusCell(r)}</td>
+        </tr>`).join('');
+    document.getElementById('listOverlay').classList.add('active');
+  }
+  // การ์ด "ยืมใช้งาน"
+  function openBorrowList() {
+    const rows = tableData.filter(r => !r.deleted && r.status === BORROW_STATUS);
+    document.getElementById('listTitle').textContent = '🤝 ยืมใช้งาน';
+    document.getElementById('listCount').textContent = rows.length;
+    document.getElementById('listBody').innerHTML = rows.length === 0
+      ? `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div><p>ยังไม่มีเครื่องที่ยืมใช้งาน</p></div></td></tr>`
       : rows.map((r, n) => `<tr>
           <td>${n + 1}</td><td>${formatDate(r.date)}</td><td>${formatDate(r.sentDate, '')}</td>
           <td><span class="type-tag">${escHtml(r.type) || '—'}</span><br>${escHtml(r.serial) || '—'}</td><td>${condChip(r.condition)}</td><td>${escHtml(r.capacity) || '—'}</td><td>${statusCell(r)}</td>
