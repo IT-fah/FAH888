@@ -890,6 +890,16 @@
           <input class="form-control" id="f-receiver" type="text" autocomplete="off"/>
         </div>
         <div class="form-group">
+          <label>รับเครื่องจาก</label>
+          <select class="form-control" id="f-recvFrom">
+            <option value="">-- เลือก --</option>
+            <option value="user">user</option>
+            <option value="GA">GA</option>
+            <option value="__other">อื่นๆ (กรอกเอง)</option>
+          </select>
+          <input class="form-control" id="f-recvFromOther" type="text" placeholder="พิมพ์ชื่อผู้ส่งเครื่อง / หน่วยงาน" autocomplete="off" style="display:none;margin-top:6px"/>
+        </div>
+        <div class="form-group">
           <label>ผู้ดำเนินการ</label>
           <input class="form-control" id="f-operator" type="text" autocomplete="off"/>
         </div>
@@ -996,7 +1006,7 @@
 </div>
 <script>
   // ── Config ────────────────────────────────────────────────────────────────
-  const API_URL         = 'https://script.google.com/macros/s/AKfycbxAKlioieR2OeB1ouZKJlc8FhFjw_antFHLbxR2lbAWS0rENCMdu2ZQduvXc-19WRDnwQ/exec';
+  const API_URL         = 'https://script.google.com/macros/s/AKfycbyiYLezp_5rl6-_1TWd7A5qYZ6WM-2IPngdhQaHrxJJRFYONNG4Yi7dJfpCWjDo8HVefg/exec';
   const DELETE_PASSWORD = 'admin123';
   const MAX_ATTEMPTS    = 5;
   const LOCKOUT_MS      = 5 * 60 * 1000;
@@ -1007,6 +1017,7 @@
   const TYPE_LIST    = ['NB', 'PC', 'MACBook', 'IMAC'];
   const STATUS_LIST  = ['พร้อมใช้งาน', 'ขาดเมล์+WiFi', 'อยู่ระหว่างรอดำเนินการ', 'ส่งเครื่องแล้ว'];
   const CABINET_LIST = ['ตู้ที่1', 'ตู้ที่2', 'อยู่นอกตู้'];
+  const MSTATE_LIST  = ['เครื่องใหม่', 'เครื่องเบิกทดแทน', 'เครื่องเบิกเพิ่ม'];   // สถานะตัวเครื่อง
 
   // จำค่ามุมมอง / จำนวนต่อหน้า (ถ้าเบราว์เซอร์ไม่อนุญาตก็ข้ามไป)
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1588,7 +1599,7 @@
         date: row.date || '', sentDate: row.sentDate || '',
         idName: row.idName || '', machine: row.machine || '', dept: row.dept || '',
         type: row.type || '', status: row.status || '', cabinet: row.cabinet || '',
-        receiver: row.receiver || '', operator: row.operator || '', sender: row.sender || '', note: row.note || '',
+        receiver: row.receiver || '', recvFrom: row.recvFrom || '', machineState: row.machineState || '', operator: row.operator || '', sender: row.sender || '', note: row.note || '',
         doneDate: row.doneDate || '', deleted: row.deleted === true
       }));
       renderTable();
@@ -1620,6 +1631,8 @@
       ['🗄️ ตู้ที่ / ตำแหน่ง',      val(r.cabinet)],
       ['👤 ผู้ดำเนินการ',          hasOp(r) ? escHtml(r.operator) : '<span class="muted">—</span>'],
       ['📥 ผู้รับเครื่อง',          val(r.receiver)],
+      ['🔁 รับเครื่องจาก',          val(r.recvFrom)],
+      ['🏷️ สถานะตัวเครื่อง',        val(r.machineState)],
       ['📦 คนส่งเครื่อง',          val(r.sender)],
       ['📝 หมายเหตุ',              val(r.note), true]
     ];
@@ -1777,6 +1790,7 @@
         idName: r.idName, machine: r.machine,
         dept: r.dept, type: r.type, status: 'ส่งเครื่องแล้ว',
         cabinet: r.cabinet, receiver: r.receiver || '',
+        recvFrom: r.recvFrom || '', machineState: r.machineState || '',
         operator, sender, note: newNote
       });
       pendingSendIdx=null;
@@ -1827,6 +1841,7 @@
         `<div class="form-group"><label>สถานะ</label><select class="form-control emp-status">${optHtml(STATUS_LIST, d.status, '-- เลือกสถานะ --')}</select></div>` +
         `<div class="form-group"><label>วันที่ดำเนินการเสร็จ</label><input class="form-control emp-done" type="date"/></div>` +
         `<div class="form-group"><label>ตู้ที่</label><select class="form-control emp-cabinet">${optHtml(CABINET_LIST, d.cabinet, '-- เลือกตู้ --')}</select></div>` +
+        `<div class="form-group"><label>สถานะตัวเครื่อง</label><select class="form-control emp-mstate">${optHtml(MSTATE_LIST, d.machineState, '-- เลือกสถานะตัวเครื่อง --')}</select></div>` +
       `</div>`;
     block.querySelector('.emp-id').value      = d.id || '';
     block.querySelector('.emp-name').value    = d.name || '';
@@ -1852,9 +1867,30 @@
       type:    block.querySelector('.emp-type').value,
       status:  block.querySelector('.emp-status').value,
       cabinet: block.querySelector('.emp-cabinet').value,
+      machineState: block.querySelector('.emp-mstate').value,
       doneDate: block.querySelector('.emp-done').value
     };
   }
+
+  // ── รับเครื่องจาก: user / GA / กรอกเอง ──
+  const RECV_PRESET = ['user', 'GA'];
+  function getRecvFrom() {
+    const v = document.getElementById('f-recvFrom').value;
+    return v === '__other' ? document.getElementById('f-recvFromOther').value.trim() : v;
+  }
+  function setRecvFrom(val) {
+    const sel = document.getElementById('f-recvFrom'), oth = document.getElementById('f-recvFromOther');
+    val = (val && val !== '—') ? String(val).trim() : '';
+    if (!val) { sel.value = ''; oth.value = ''; }
+    else if (RECV_PRESET.includes(val)) { sel.value = val; oth.value = ''; }
+    else { sel.value = '__other'; oth.value = val; }
+    oth.style.display = sel.value === '__other' ? '' : 'none';
+  }
+  document.getElementById('f-recvFrom').addEventListener('change', e => {
+    const oth = document.getElementById('f-recvFromOther');
+    oth.style.display = e.target.value === '__other' ? '' : 'none';
+    if (e.target.value === '__other') oth.focus(); else oth.value = '';
+  });
 
   function updateEmpUi() {
     const isEdit = editingIdx !== null;
@@ -1900,10 +1936,11 @@
     addEmpBlock({
       id: parts[0] || '', name: parts.slice(1).join(' / ') || '',
       machine: r.machine || '', dept: r.dept || '',
-      type: r.type, status: r.status, cabinet: r.cabinet, doneDate: r.doneDate
+      type: r.type, status: r.status, cabinet: r.cabinet, doneDate: r.doneDate, machineState: r.machineState
     });
     document.getElementById('f-operator').value   = hasOp(r) ? r.operator : '';
     document.getElementById('f-receiver').value   = r.receiver || '';
+    setRecvFrom(r.recvFrom);
     document.getElementById('f-sentdate').value   = toInputDate(r.sentDate);
     document.getElementById('f-senderEdit').value = r.sender || '';
     document.getElementById('f-note').value       = r.note || '';
@@ -1920,6 +1957,7 @@
     editingIdx = null;
     document.getElementById('modalTitle').textContent = '➕ เพิ่มข้อมูลส่งเครื่องพนักงาน';
     ['f-operator','f-receiver','f-sentdate','f-senderEdit','f-note'].forEach(id => document.getElementById(id).value='');
+    setRecvFrom('');
     empList.innerHTML = '';
     addEmpBlock({});
     document.getElementById('recvReq').style.display = '';
@@ -1954,6 +1992,7 @@
     const sentDate = document.getElementById('f-sentdate').value;
     const sender   = document.getElementById('f-senderEdit').value.trim();
     const note     = document.getElementById('f-note').value.trim();
+    const recvFrom = getRecvFrom();
     const ERR_T    = 'บันทึกไม่สำเร็จ';
 
     // รวมพนักงานทุกคนเป็นรายการเดียว (1 คน = 1 แถวในชีท)
@@ -1991,7 +2030,7 @@
           type:     it.type    || '—',
           status:   it.status  || '—',
           cabinet:  it.cabinet || '—',
-          receiver, operator, sentDate, sender, note, doneDate: it.doneDate
+          receiver, recvFrom, machineState: it.machineState, operator, sentDate, sender, note, doneDate: it.doneDate
         };
         if (isEdit) body.rowIndex = editingIdx;
         await apiPost(body);
@@ -2000,7 +2039,7 @@
       closeAdd();
       page = 1;
       await loadFromSheets();
-      if (!isEdit) showAddSummary(items, receiver, dateStr, note);
+      if (!isEdit) showAddSummary(items, receiver, dateStr, note, recvFrom);
     } catch(err) {
       if (done > 0 && !isEdit) {
         // เอาคนที่บันทึกสำเร็จแล้วออกจากฟอร์ม เหลือเฉพาะที่ยังไม่ได้บันทึก
@@ -2258,25 +2297,28 @@
       `พนักงาน: ${r.idName || '—'}`,
       `เบอร์เครื่อง: ${r.machine || '—'}`,
       `ประเภท: ${r.type || '—'}`,
+      ...(isSend ? [] : [`สถานะตัวเครื่อง: ${r.machineState || '—'}`, `รับเครื่องจาก: ${r.recvFrom || '—'}`]),
       `${isSend ? 'ผู้ส่ง' : 'ผู้รับ'}: ${person}`,
       `${isSend ? 'วันที่ส่ง' : 'วันที่รับ'}: ${formatDate(dateIso)}`,
       `หมายเหตุ: ${note || '-'}`
     ]);
   }
   // สรุปการเพิ่ม: 1 คน = รูปแบบเดิม · หลายคน = ไล่เป็นข้อๆ
-  function showAddSummary(items, person, dateIso, note) {
+  function showAddSummary(items, person, dateIso, note, recvFrom) {
     if (items.length === 1) {
       const x = items[0];
-      showSummary('add', { idName: `${x.id} / ${x.name}`, machine: x.machine, type: x.type }, person, dateIso, note);
+      showSummary('add', { idName: `${x.id} / ${x.name}`, machine: x.machine, type: x.type, machineState: x.machineState, recvFrom }, person, dateIso, note);
       return;
     }
     const lines = ['📦 สรุปการรับเครื่องพนักงาน', ''];
     items.forEach((x, i) => {
       lines.push(`${i + 1}. ${x.id} / ${x.name}`);
       lines.push(`   เบอร์เครื่อง: ${x.machine}${x.type ? ' · ' + x.type : ''}`);
+      lines.push(`   สถานะตัวเครื่อง: ${x.machineState || '-'}`);
     });
     lines.push('');
     lines.push(`ผู้รับ: ${person}`);
+    lines.push(`รับเครื่องจาก: ${recvFrom || '-'}`);
     lines.push(`วันที่รับ: ${formatDate(dateIso)}`);
     lines.push(`หมายเหตุ: ${note || '-'}`);
     openDone(lines);
